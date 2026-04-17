@@ -1,0 +1,357 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  LayoutLink, 
+  ClipboardList, 
+  CreditCard, 
+  LayoutDashboard, 
+  CheckCircle2, 
+  Wrench, 
+  User, 
+  MapPin, 
+  Phone,
+  ArrowRight,
+  Plus,
+  TrendingUp,
+  DollarSign,
+  Clock
+} from 'lucide-react';
+
+// Mock Data for Dashboard
+const INITIAL_SALES_DATA = [
+  { id: 1, name: 'Ahmad Kasim', address: 'No 12, Jalan Melati, KL', service: 'Pasang Kipas', price: 150, status: 'Selesai', date: '2023-10-25' },
+  { id: 2, name: 'Siti Sarah', address: 'Lot 45, Kampung Baru, Selangor', service: 'Check Short Circuit', price: 80, status: 'Dalam Proses', date: '2023-10-26' },
+  { id: 3, name: 'John Doe', address: 'Condo 5-2, Mont Kiara', service: 'Wiring Rumah Baru', price: 2500, status: 'Menunggu', date: '2023-10-27' },
+];
+
+export default function App() {
+  const [view, setView] = useState('landing'); // landing, order, payment, dashboard, success
+  const [orders, setOrders] = useState(INITIAL_SALES_DATA);
+  const [formData, setFormData] = useState({
+    name: '',
+    address: '',
+    phone: '',
+    serviceType: 'Pendawaian Baru',
+    details: ''
+  });
+
+  // Handle Order Submission
+  const handleOrderSubmit = (e) => {
+    e.preventDefault();
+    setView('payment');
+  };
+
+  // Handle Payment Completion
+  const completePayment = () => {
+    const newOrder = {
+      id: orders.length + 1,
+      name: formData.name,
+      address: formData.address,
+      service: formData.serviceType,
+      price: formData.serviceType === 'Check Kerosakan' ? 50 : 200, // Dummy pricing logic
+      status: 'Menunggu',
+      date: new Date().toISOString().split('T')[0]
+    };
+    setOrders([newOrder, ...orders]);
+    setView('success');
+  };
+
+  // Components
+  const Navbar = () => (
+    <nav className="bg-yellow-500 p-4 text-white shadow-lg sticky top-0 z-50">
+      <div className="max-w-6xl mx-auto flex justify-between items-center">
+        <div className="flex items-center gap-2 font-bold text-xl cursor-pointer" onClick={() => setView('landing')}>
+          <Wrench size={24} />
+          <span>PRO-WIRING MALAYSIA</span>
+        </div>
+        <div className="flex gap-4">
+          <button onClick={() => setView('dashboard')} className="hover:underline flex items-center gap-1">
+            <LayoutDashboard size={18} /> Dashboard
+          </button>
+        </div>
+      </div>
+    </nav>
+  );
+
+  const LandingPage = () => (
+    <div className="min-h-screen bg-gray-50">
+      <div className="bg-yellow-500 text-white py-20 px-4 text-center">
+        <h1 className="text-4xl md:text-6xl font-extrabold mb-4">Pakar Pendawaian Elektrik Anda</h1>
+        <p className="text-xl mb-8 opacity-90 text-black font-medium">Selamat, Cepat & Berpatutan. Tempah sekarang secara dalam talian!</p>
+        <button 
+          onClick={() => setView('order')}
+          className="bg-black text-white px-8 py-4 rounded-full font-bold text-lg hover:scale-105 transition-transform flex items-center gap-2 mx-auto"
+        >
+          Mula Tempahan <ArrowRight size={20} />
+        </button>
+      </div>
+
+      <div className="max-w-5xl mx-auto py-16 px-4 grid md:grid-cols-3 gap-8">
+        {[
+          { icon: <Clock className="text-yellow-600" />, title: "24/7 Kecemasan", desc: "Kami sedia membantu anda bila-bila masa sahaja kerosakan berlaku." },
+          { icon: <CheckCircle2 className="text-yellow-600" />, title: "Berlesen", desc: "Semua tukang kami mempunyai sijil kompetensi elektrik yang sah." },
+          { icon: <DollarSign className="text-yellow-600" />, title: "Harga Telus", desc: "Tiada caj tersembunyi. Sebut harga diberikan sebelum kerja bermula." }
+        ].map((item, i) => (
+          <div key={i} className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 text-center">
+            <div className="mb-4 flex justify-center">{item.icon}</div>
+            <h3 className="font-bold text-xl mb-2">{item.title}</h3>
+            <p className="text-gray-600">{item.desc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  const OrderForm = () => (
+    <div className="max-w-2xl mx-auto py-12 px-4">
+      <div className="bg-white rounded-3xl shadow-xl p-8 border border-gray-100">
+        <div className="flex items-center gap-2 mb-6">
+          <ClipboardList className="text-yellow-500" />
+          <h2 className="text-2xl font-bold">Butiran Tempahan</h2>
+        </div>
+        <form onSubmit={handleOrderSubmit} className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Nama Penuh</label>
+            <div className="relative">
+              <User className="absolute left-3 top-3 text-gray-400" size={18} />
+              <input 
+                required
+                type="text" 
+                className="w-full pl-10 pr-4 py-2 border rounded-xl focus:ring-2 focus:ring-yellow-500 outline-none"
+                placeholder="cth: Ahmad Bin Bakri"
+                value={formData.name}
+                onChange={(e) => setFormData({...formData, name: e.target.value})}
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">No. Telefon</label>
+            <div className="relative">
+              <Phone className="absolute left-3 top-3 text-gray-400" size={18} />
+              <input 
+                required
+                type="tel" 
+                className="w-full pl-10 pr-4 py-2 border rounded-xl focus:ring-2 focus:ring-yellow-500 outline-none"
+                placeholder="012-3456789"
+                value={formData.phone}
+                onChange={(e) => setFormData({...formData, phone: e.target.value})}
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Alamat Lengkap</label>
+            <div className="relative">
+              <MapPin className="absolute left-3 top-3 text-gray-400" size={18} />
+              <textarea 
+                required
+                className="w-full pl-10 pr-4 py-2 border rounded-xl focus:ring-2 focus:ring-yellow-500 outline-none min-h-[100px]"
+                placeholder="Masukkan alamat rumah anda..."
+                value={formData.address}
+                onChange={(e) => setFormData({...formData, address: e.target.value})}
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Jenis Perkhidmatan</label>
+            <select 
+              className="w-full px-4 py-2 border rounded-xl focus:ring-2 focus:ring-yellow-500 outline-none"
+              value={formData.serviceType}
+              onChange={(e) => setFormData({...formData, serviceType: e.target.value})}
+            >
+              <option>Check Kerosakan (Short Circuit)</option>
+              <option>Pasang Kipas/Lampu</option>
+              <option>Wiring Rumah Baru</option>
+              <option>Tukar Kotak DB</option>
+            </select>
+          </div>
+          <button 
+            type="submit" 
+            className="w-full bg-yellow-500 text-white font-bold py-3 rounded-xl hover:bg-yellow-600 transition-colors mt-4"
+          >
+            Seterusnya ke Pembayaran
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+
+  const PaymentPage = () => (
+    <div className="max-w-md mx-auto py-12 px-4">
+      <div className="bg-white rounded-3xl shadow-xl p-8 border border-gray-100">
+        <div className="flex items-center gap-2 mb-6">
+          <CreditCard className="text-yellow-500" />
+          <h2 className="text-2xl font-bold">Pembayaran Deposit</h2>
+        </div>
+        <div className="bg-gray-50 p-4 rounded-xl mb-6">
+          <div className="flex justify-between text-sm mb-2">
+            <span>Perkhidmatan:</span>
+            <span className="font-bold">{formData.serviceType}</span>
+          </div>
+          <div className="flex justify-between text-lg font-bold border-t pt-2">
+            <span>Jumlah Deposit:</span>
+            <span>RM 50.00</span>
+          </div>
+        </div>
+        <div className="space-y-4">
+          <p className="text-xs text-gray-500 text-center mb-4 italic">Pilih kaedah bayaran (Simulasi)</p>
+          <button onClick={completePayment} className="w-full border-2 border-gray-200 p-4 rounded-xl flex justify-between items-center hover:border-yellow-500 transition-all">
+            <span className="font-bold">Online Banking (FPX)</span>
+            <div className="flex gap-1">
+              <div className="w-6 h-4 bg-blue-600 rounded-sm"></div>
+              <div className="w-6 h-4 bg-red-600 rounded-sm"></div>
+            </div>
+          </button>
+          <button onClick={completePayment} className="w-full border-2 border-gray-200 p-4 rounded-xl flex justify-between items-center hover:border-yellow-500 transition-all">
+            <span className="font-bold">E-Wallet (TNG/Grab)</span>
+            <span className="text-blue-500 font-black italic">GrabPay</span>
+          </button>
+          <button 
+            onClick={() => setView('order')}
+            className="w-full text-gray-500 text-sm font-medium py-2"
+          >
+            Kembali
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  const Dashboard = () => {
+    const totalSales = orders.reduce((acc, curr) => acc + curr.price, 0);
+    const pendingOrders = orders.filter(o => o.status !== 'Selesai').length;
+
+    return (
+      <div className="max-w-6xl mx-auto py-8 px-4">
+        <div className="flex justify-between items-center mb-8">
+          <h1 className="text-3xl font-bold">Dashboard Jualan</h1>
+          <button 
+            onClick={() => setView('order')}
+            className="bg-black text-white px-4 py-2 rounded-lg flex items-center gap-2"
+          >
+            <Plus size={18} /> Tambah Order Manual
+          </button>
+        </div>
+
+        {/* Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+            <div className="flex items-center gap-4">
+              <div className="bg-green-100 p-3 rounded-xl text-green-600">
+                <TrendingUp size={24} />
+              </div>
+              <div>
+                <p className="text-sm text-gray-500">Jumlah Jualan</p>
+                <p className="text-2xl font-bold">RM {totalSales.toLocaleString()}</p>
+              </div>
+            </div>
+          </div>
+          <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+            <div className="flex items-center gap-4">
+              <div className="bg-blue-100 p-3 rounded-xl text-blue-600">
+                <ClipboardList size={24} />
+              </div>
+              <div>
+                <p className="text-sm text-gray-500">Jumlah Order</p>
+                <p className="text-2xl font-bold">{orders.length}</p>
+              </div>
+            </div>
+          </div>
+          <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+            <div className="flex items-center gap-4">
+              <div className="bg-yellow-100 p-3 rounded-xl text-yellow-600">
+                <Clock size={24} />
+              </div>
+              <div>
+                <p className="text-sm text-gray-500">Menunggu/Proses</p>
+                <p className="text-2xl font-bold">{pendingOrders}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Sales Table */}
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+          <div className="p-6 border-b">
+            <h2 className="font-bold text-lg">Senarai Tempahan Terbaru</h2>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left">
+              <thead className="bg-gray-50 text-gray-500 text-sm">
+                <tr>
+                  <th className="p-4">Tarikh</th>
+                  <th className="p-4">Pelanggan</th>
+                  <th className="p-4">Perkhidmatan</th>
+                  <th className="p-4">Harga</th>
+                  <th className="p-4">Status</th>
+                  <th className="p-4">Tindakan</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {orders.map((order) => (
+                  <tr key={order.id} className="hover:bg-gray-50 transition-colors">
+                    <td className="p-4 text-sm">{order.date}</td>
+                    <td className="p-4">
+                      <p className="font-bold">{order.name}</p>
+                      <p className="text-xs text-gray-500 truncate max-w-[200px]">{order.address}</p>
+                    </td>
+                    <td className="p-4 text-sm">{order.service}</td>
+                    <td className="p-4 font-medium">RM {order.price}</td>
+                    <td className="p-4">
+                      <span className={`px-3 py-1 rounded-full text-xs font-bold ${
+                        order.status === 'Selesai' ? 'bg-green-100 text-green-700' : 
+                        order.status === 'Dalam Proses' ? 'bg-blue-100 text-blue-700' : 'bg-yellow-100 text-yellow-700'
+                      }`}>
+                        {order.status}
+                      </span>
+                    </td>
+                    <td className="p-4">
+                      <button className="text-blue-600 text-sm font-bold hover:underline">Butiran</button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const SuccessMessage = () => (
+    <div className="max-w-md mx-auto py-20 px-4 text-center">
+      <div className="bg-white rounded-3xl shadow-xl p-8 border border-gray-100">
+        <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
+          <CheckCircle2 size={48} />
+        </div>
+        <h2 className="text-3xl font-bold mb-2">Tempahan Berhasil!</h2>
+        <p className="text-gray-600 mb-8">
+          Terima kasih <strong>{formData.name}</strong>. Kami telah menerima deposit anda. Tukang kami akan menghubungi anda sebentar lagi di <strong>{formData.phone}</strong>.
+        </p>
+        <button 
+          onClick={() => setView('landing')}
+          className="w-full bg-black text-white font-bold py-3 rounded-xl hover:bg-gray-800 transition-colors"
+        >
+          Kembali ke Laman Utama
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-gray-50 font-sans text-gray-900">
+      <Navbar />
+      
+      <main>
+        {view === 'landing' && <LandingPage />}
+        {view === 'order' && <OrderForm />}
+        {view === 'payment' && <PaymentPage />}
+        {view === 'dashboard' && <Dashboard />}
+        {view === 'success' && <SuccessMessage />}
+      </main>
+
+      {/* Footer Simple */}
+      <footer className="py-8 text-center text-gray-400 text-sm">
+        <p>&copy; 2023 Pro-Wiring Malaysia. Semua Hak Terpelihara.</p>
+      </footer>
+    </div>
+  );
+}
